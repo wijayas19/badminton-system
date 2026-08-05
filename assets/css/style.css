@@ -1,0 +1,194 @@
+/* =========================================================
+   Badminton Player Database System - Custom Styles
+   Palette: White / Blue / Dark Gray
+   ========================================================= */
+
+:root {
+    --bpd-blue: #1d5fd6;
+    --bpd-blue-dark: #14459e;
+    --bpd-gray-dark: #2b2f38;
+    --bpd-gray: #6c757d;
+    --bpd-bg: #f4f6fb;
+    --sidebar-width: 250px;
+}
+
+body {
+    background-color: var(--bpd-bg);
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    color: var(--bpd-gray-dark);
+}
+
+/* ---------- Layout ---------- */
+.app-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-navbar {
+    background: #fff;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.app-body {
+    display: flex;
+    flex: 1;
+}
+
+.app-sidebar {
+    width: var(--sidebar-width);
+    background: var(--bpd-gray-dark);
+    min-height: calc(100vh - 64px);
+    flex-shrink: 0;
+    transition: transform .25s ease;
+}
+
+.sidebar-link {
+    color: #c9cdd6 !important;
+    border-radius: .5rem;
+    padding: .65rem 1rem;
+    margin-bottom: .25rem;
+    font-weight: 500;
+    transition: background .15s ease, color .15s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, .08);
+    color: #fff !important;
+}
+
+.sidebar-link.active {
+    background: var(--bpd-blue);
+    color: #fff !important;
+}
+
+main.app-content {
+    flex: 1;
+    padding: 1.75rem;
+    min-width: 0;
+}
+
+.app-footer {
+    background: #fff;
+    border-top: 1px solid #e9ecef;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 .25rem 1rem rgba(20, 20, 43, .06);
+}
+
+.stat-card {
+    border-radius: 1rem;
+    padding: 1.5rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card .stat-icon {
+    font-size: 2.75rem;
+    opacity: .35;
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+}
+
+.stat-card.bg-blue { background: linear-gradient(135deg, var(--bpd-blue), var(--bpd-blue-dark)); }
+.stat-card.bg-dark  { background: linear-gradient(135deg, #3a3f4b, var(--bpd-gray-dark)); }
+.stat-card.bg-accent{ background: linear-gradient(135deg, #12b886, #0b8f68); }
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* ---------- Tables ---------- */
+.table-modern thead th {
+    background: var(--bpd-gray-dark);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.table-modern tbody tr {
+    transition: background .15s ease, transform .1s ease;
+}
+
+.table-modern tbody tr:hover {
+    background: #eef3ff;
+}
+
+.table-modern td, .table-modern th {
+    vertical-align: middle;
+    padding: .85rem 1rem;
+}
+
+.player-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e9ecef;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+    background-color: var(--bpd-blue);
+    border-color: var(--bpd-blue);
+}
+.btn-primary:hover {
+    background-color: var(--bpd-blue-dark);
+    border-color: var(--bpd-blue-dark);
+}
+
+/* ---------- Auth (login) ---------- */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--bpd-blue-dark), var(--bpd-gray-dark));
+}
+
+.auth-card {
+    max-width: 400px;
+    width: 100%;
+    border-radius: 1.25rem;
+    padding: 2.5rem 2rem;
+    background: #fff;
+}
+
+/* ---------- Misc ---------- */
+.photo-preview {
+    width: 120px;
+    height: 120px;
+    border-radius: .75rem;
+    object-fit: cover;
+    border: 2px dashed #ced4da;
+    background: #f8f9fa;
+}
+
+/* ---------- Responsive sidebar ---------- */
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        z-index: 1020;
+        box-shadow: 0 0 1rem rgba(0,0,0,.2);
+    }
+    .app-sidebar.show {
+        transform: translateX(0);
+    }
+}

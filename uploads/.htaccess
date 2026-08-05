@@ -1,0 +1,8 @@
+# Prevent execution of any script inside the uploads folder,
+# even if a malicious file somehow bypasses upload validation.
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|pl|py|cgi|asp|aspx|sh|exe)$">
+    Require all denied
+</FilesMatch>
+
+Options -ExecCGI
+AddHandler cgi-script .php .phtml .pl .py .cgi .asp .aspx .sh .exe
