@@ -17,6 +17,7 @@ $birthDate = '';
 $phone = '';
 $address = '';
 $clubId = '';
+$grades = []; // category => grade letter, filled from POST or defaults
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
@@ -28,6 +29,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $phone = clean_input($_POST['phone'] ?? '');
         $address = clean_input($_POST['address'] ?? '');
         $clubId = ($_POST['club_id'] ?? '') !== '' ? (int)$_POST['club_id'] : null;
+
+        // ----- Grade per category (manual, set at registration) -----
+        // Only the active categories get a form field (see ELO_CATEGORIES_ACTIVE
+        // in config.php); the disabled ones (Singles, Mixed Doubles, Women's
+        // Doubles Junior) just fall back to the default grade via
+        // initialize_player_grades() below.
+        foreach (array_keys(ELO_CATEGORIES_ACTIVE) as $catKey) {
+            $grades[$catKey] = sanitize_grade($_POST['grade'][$catKey] ?? null);
+        }
 
         // ----- Server-side validation -----
         if ($fullName === '') $errors[] = 'Full name is required.';
@@ -54,10 +64,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (empty($errors)) {
-            $stmt = $conn->prepare("INSERT INTO players (club_id, photo, full_name, gender, birth_date, phone, address)
-                                     VALUES (?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param('issssss', $clubId, $photoFilename, $fullName, $gender, $birthDate, $phone, $address);
+            $slug = get_unique_slug($conn, 'players', $fullName);
+            $stmt = $conn->prepare("INSERT INTO players (club_id, photo, full_name, slug, gender, birth_date, phone, address)
+                                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param('isssssss', $clubId, $photoFilename, $fullName, $slug, $gender, $birthDate, $phone, $address);
             if ($stmt->execute()) {
+                $newPlayerId = $stmt->insert_id;
+                initialize_player_grades($conn, $newPlayerId, $grades);
+                sync_player_category_ratings($conn, $newPlayerId, $gender);
                 set_flash('success', 'Player added successfully.');
                 header('Location: index.php');
                 exit;
@@ -66,6 +80,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $stmt->close();
         }
+    }
+}
+
+if (empty($grades)) {
+    foreach (array_keys(ELO_CATEGORIES) as $catKey) {
+        $grades[$catKey] = PLAYER_GRADE_DEFAULT;
     }
 }
 
@@ -150,6 +170,51 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                         </div>
                     </div>
                 </div>
+
+                <hr class="my-4">
+                <h6 class="fw-bold mb-1"><i class="bi bi-award me-2"></i>Grade per Category</h6>
+                <p class="text-muted small mb-3">
+                    Grade is set manually here and only changes when an admin edits it later —
+                    it is independent from the ELO rating number, which moves automatically from match results.
+                </p>
+                <div class="row">
+                    <?php foreach (ELO_CATEGORIES_ACTIVE as $catKey => $catLabel):
+                        $restrictedTo = $catKey === 'mens_doubles' ? 'Male' : ($catKey === 'womens_doubles' ? 'Female' : null);
+                    ?>
+                        <div class="col-md-3 col-6 mb-3 grade-field"<?= $restrictedTo ? ' data-requires-gender="' . e($restrictedTo) . '"' : '' ?>>
+                            <label class="form-label"><?= e($catLabel) ?></label>
+                            <select name="grade[<?= e($catKey) ?>]" class="form-select">
+                                <?php foreach (PLAYER_GRADES as $g): ?>
+                                    <option value="<?= e($g) ?>" <?= $grades[$catKey] === $g ? 'selected' : '' ?>>
+                                        Grade <?= e($g) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php if ($restrictedTo): ?>
+                                <div class="form-text">Hanya untuk pemain <?= $restrictedTo === 'Male' ? 'putra' : 'putri' ?>.</div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <script>
+                (function () {
+                    var genderSelect = document.querySelector('select[name="gender"]');
+                    var restrictedFields = document.querySelectorAll('.grade-field[data-requires-gender]');
+                    function applyGenderRestriction() {
+                        var gender = genderSelect.value;
+                        restrictedFields.forEach(function (field) {
+                            var requires = field.getAttribute('data-requires-gender');
+                            var select = field.querySelector('select');
+                            var applicable = gender === '' || gender === requires;
+                            select.disabled = !applicable;
+                            field.style.opacity = applicable ? '1' : '0.45';
+                        });
+                    }
+                    genderSelect.addEventListener('change', applyGenderRestriction);
+                    applyGenderRestriction();
+                })();
+                </script>
 
                 <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save</button>
                 <a href="index.php" class="btn btn-outline-secondary">Cancel</a>

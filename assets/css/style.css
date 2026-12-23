@@ -167,6 +167,119 @@ main.app-content {
     background: #fff;
 }
 
+/* ---------- Achievement badges ---------- */
+.badge-gold {
+    background: linear-gradient(135deg, #f6c453, #d89a1f);
+    color: #4a3400;
+    font-weight: 700;
+}
+.badge-silver {
+    background: linear-gradient(135deg, #d9dee3, #a9b1ba);
+    color: #33383d;
+    font-weight: 700;
+}
+.badge-bronze {
+    background: linear-gradient(135deg, #d69a6c, #a9673a);
+    color: #3a2312;
+    font-weight: 700;
+}
+
+/* ---------- Bracket / Draw visual ---------- */
+.bracket-wrapper {
+    overflow-x: auto;
+    padding-bottom: .5rem;
+}
+.bracket-columns {
+    display: flex;
+    gap: 2rem;
+    min-width: max-content;
+    position: relative;
+}
+.bracket-lines-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: visible;
+}
+.bracket-line {
+    fill: none;
+    stroke: #c9cfd6;
+    stroke-width: 2;
+}
+.bracket-line-done {
+    stroke: #a7d7b8;
+    stroke-width: 2.5;
+}
+.bracket-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 1.25rem;
+    min-width: 220px;
+}
+.bracket-round-title {
+    font-weight: 700;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #6c757d;
+    text-align: center;
+    margin-bottom: .25rem;
+}
+.bracket-match {
+    background: #fff;
+    border: 1px solid #e2e5ea;
+    border-radius: .6rem;
+    padding: .6rem .75rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    position: relative;
+    z-index: 1;
+}
+.bracket-match-live {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220,53,69,.12);
+}
+.bracket-match-meta {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .72rem;
+    color: #6c757d;
+    margin-bottom: .35rem;
+    flex-wrap: wrap;
+}
+.bracket-status-badge {
+    font-size: .68rem;
+}
+.bracket-slot {
+    padding: .3rem .1rem;
+    font-size: .88rem;
+    border-bottom: 1px dashed #eee;
+}
+.bracket-slot:last-of-type {
+    border-bottom: none;
+}
+.bracket-slot-winner {
+    font-weight: 700;
+    color: #198754;
+}
+.bracket-slot-bye {
+    color: #adb5bd;
+    font-style: italic;
+}
+.bracket-slot-pending {
+    color: #adb5bd;
+    font-style: italic;
+}
+.bracket-score {
+    margin-top: .3rem;
+    font-size: .78rem;
+    color: #6c757d;
+    text-align: right;
+}
+
 /* ---------- Misc ---------- */
 .photo-preview {
     width: 120px;

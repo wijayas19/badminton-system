@@ -1,145 +1,101 @@
-# Badminton Player Database System
+# Tarkam — Badminton Community System
 
-A local web application for managing badminton club players — clubs, players,
-photo uploads, search, and pagination — built with **pure PHP (no framework)**,
-**MySQL**, and **Bootstrap 5**.
+A public badminton community platform: browse players, clubs, rankings,
+events and articles — plus an admin area to manage them all. Built with
+**pure PHP (no framework)**, **MySQL** and **Bootstrap 5**.
 
----
+> **This repo is the design / code of the Tarkam site, with dummy data
+> only.** No real player, club or admin data from the live site is included.
+> Upload folders are empty placeholders; player photos are not stored here.
+>
+> **GitHub Pages cannot run this app.** Pages is static-only hosting — this
+> is a PHP + MySQL app. Run it on XAMPP or any PHP 8 + MySQL host (see
+> Installation below). This repo is a code/backup copy, not a live deployment.
 
-## 🛠 Tech Stack
+## Features
 
-- PHP 8+
-- MySQL (via MySQLi, prepared statements)
+- **Public site:** home with hero + stats, player profiles, club directory,
+  rankings (ELO, by category: Men's Doubles, Women's Doubles, Men's Doubles
+  Junior), events, articles, search, bilingual UI (ID/EN)
+- **Admin:** dashboard with stats, full CRUD for clubs, players, articles,
+  events, matches and users, plus site settings
+- **Tournaments:** event brackets, match results, ELO recalculation, and a
+  Challonge import flow (see `IMPORT_CHALLONGE_PLAN.md`)
+- **Players:** profiles with club, gender, birth date, ELO ratings, bonus
+  points, wallets and financial transactions; import / merge tools
+- **Shuttlecock stock:** products, receipts, usage tracking and payments
+- **Security:** prepared statements, `password_hash` / `password_verify`,
+  CSRF tokens, session timeout, upload validation, `.htaccess` protection
+  on the uploads folder
+
+## Tech stack
+
+- PHP 8+ (MySQLi, prepared statements)
+- MySQL / MariaDB
 - Bootstrap 5 + Bootstrap Icons
 - Vanilla JavaScript
-- XAMPP (Apache + MySQL + phpMyAdmin)
+- XAMPP (Apache + MySQL + phpMyAdmin) for local development
 
----
+## Folder structure
 
-## 📁 Folder Structure
-
-```
-badminton-system/
-├── assets/
-│   ├── css/style.css        # Custom theme (white/blue/dark gray)
-│   ├── js/script.js         # Sidebar toggle, photo preview, delete modal, validation
-│   └── img/default-avatar.svg
-├── uploads/
-│   └── players/             # Uploaded player photos (protected by .htaccess)
+```text
+├── assets/            # css, js, placeholder svg images
+├── uploads/           # player / article / club / event photos (empty here)
 ├── config/
-│   ├── database.php         # DB connection + auto-seeds default admin
-│   └── config.php           # Session, constants, includes database.php
-├── includes/
-│   ├── header.php           # <head> + top navbar
-│   ├── sidebar.php          # Left sidebar navigation
-│   ├── footer.php           # Closing layout + scripts
-│   ├── auth.php             # Blocks access if not logged in
-│   └── functions.php        # CSRF, sanitization, flash messages, upload handler, pagination
-├── pages/
-│   └── dashboard.php        # Admin dashboard with stats + recent players
-├── admin/
-│   ├── clubs/                # index / create / edit / delete
-│   └── players/               # index / create / edit / view / delete
-├── login.php
-├── logout.php
-├── index.php                 # Entry point (redirects to dashboard or login)
-├── database.sql              # Full schema
+│   ├── database.php   # DB connection + auto-seeds default admin
+│   └── config.php     # session, constants, ELO defaults
+├── includes/          # header, sidebar, footer, auth, elo, bracket, challonge
+├── pages/             # dashboard
+├── admin/             # clubs, players, articles, events, matches, settings, users
+├── database/          # migration notes
+├── index.php          # public home
+├── login.php / logout.php
+├── players.php / player.php / clubs.php / club.php
+├── rankings.php / events.php / event.php / articles.php / article.php
+├── about.php / contact.php / search.php
+├── database.sql       # full schema (23 tables) + dummy data
 └── README.md
 ```
 
----
+## Installation (XAMPP)
 
-## 🚀 Installation (XAMPP)
+1. Copy this project folder into your XAMPP `htdocs` directory, e.g.
+   `C:\xampp\htdocs\tarkam`
+2. Start Apache and MySQL from the XAMPP Control Panel.
+3. Import the database: open `http://localhost/phpmyadmin`, go to the
+   **Import** tab, choose `database.sql` and click **Go**. This creates the
+   `tarkam_db` database (23 tables) with a few dummy clubs, players and one
+   dummy article.
+4. Check the DB settings in `config/database.php` (only needed if your
+   MySQL user/password differ from the XAMPP default: `localhost` / `root` /
+   empty password / `tarkam_db`).
+5. Open the app: `http://localhost/tarkam`
 
-1. **Copy the project folder** into your XAMPP `htdocs` directory, e.g.:
-   ```
-   C:\xampp\htdocs\badminton-system
-   ```
-2. **Start Apache and MySQL** from the XAMPP Control Panel.
-3. **Import the database**:
-   - Open `http://localhost/phpmyadmin`
-   - Click **New**, or simply go to the **Import** tab
-   - Choose the file `database.sql` from the project folder and click **Go**
-   - This creates the `badminton_db` database with all tables.
-4. **Check the DB config** (only needed if your MySQL user/password differs
-   from the XAMPP default) in `config/database.php`:
-   ```php
-   define('DB_HOST', 'localhost');
-   define('DB_USER', 'root');
-   define('DB_PASS', '');
-   define('DB_NAME', 'badminton_db');
-   ```
-5. If your project folder name is different from `badminton-system`, update
-   `BASE_URL` in `config/config.php` accordingly.
-6. **Open the app** in your browser:
-   ```
-   http://localhost/badminton-system
-   ```
+The default admin account is created automatically the first time the app
+connects to the database:
 
-The **default admin account is created automatically** the first time the
-app connects to the database (no manual SQL insert needed):
+| Username | Password |
+|----------|----------|
+| admin    | admin123 |
 
-| Username | Password  |
-|----------|-----------|
-| admin    | admin123  |
-
-> ⚠️ Change this password (or create a new admin and remove this one) before
+> Change this password (or create a new admin and remove this one) before
 > using the system beyond local testing.
 
----
+## Dummy data
 
-## ✨ Features
+`database.sql` ships with clearly fake sample data only, for local testing:
 
-- 🔐 Secure login (prepared statements, `password_hash`/`password_verify`,
-  CSRF tokens, session timeout after 30 minutes of inactivity, session
-  regeneration on login)
-- 📊 Dashboard with total clubs, total players, gender breakdown, and recent players
-- 🏸 Full club CRUD (add / edit / delete / search / pagination)
-- 🧑 Full player CRUD (add / edit / view / delete)
-- 📷 Player photo upload with:
-  - Client-side + server-side validation (type, size, real image check via `getimagesize`)
-  - Automatic unique filename generation
-  - Default avatar when no photo is set
-  - `.htaccess` in `/uploads` blocks any script execution, even if a bad file slips through
-- 🔎 Search & sorting on the players list, search on the clubs list
-- 📄 Pagination on both list pages
-- 💬 Flash messages (success/error) after every action
-- 🗑 Delete confirmation modal (no accidental deletes)
-- 📱 Fully responsive (collapsible sidebar on mobile)
+- 3 dummy clubs: PB Contoh Jaya, PB Dummy Mutiara, PB Latihan Cendana
+- 4 dummy players: Andi Contoh, Budi Dummy, Citra Contoh, Dewi Dummy
+  (no phone numbers, addresses or photos)
+- 1 dummy published article and a default `site_settings` row
 
----
+Replace them with your own data. Do not import a live database dump into a
+public repository.
 
-## 🔒 Security Notes
+## Docs in this repo
 
-- All SQL queries use **prepared statements** — no string concatenation.
-- All output is escaped with `htmlspecialchars()` via the `e()` helper — prevents XSS.
-- Every state-changing form (login, create, edit, delete) is protected by a **CSRF token**.
-- Uploaded files are validated by extension, MIME type, and actual image content
-  (`finfo` + `getimagesize`), renamed to a random filename, and the uploads folder
-  is locked down against script execution.
-- Passwords are stored using PHP's `password_hash()` (bcrypt) — never plain text.
-
----
-
-## 🧩 Designed to Grow
-
-The folder structure intentionally mirrors an MVC-like separation
-(`config` / `includes` / `pages` / `admin`) so future modules can be added
-without refactoring the core, for example:
-
-- Tournaments & Match Results
-- Rankings / ELO Rating
-- Player Statistics & Certificates
-- Live Score
-- REST API
-- Multi-admin & Role Permissions
-
----
-
-## 🧑‍💻 Default Login
-
-```
-URL:      http://localhost/badminton-system
-Username: admin
-Password: admin123
-```
+- `PROJECT_OVERVIEW.md` — system overview
+- `DATABASE_ANALYSIS.md` — database design notes
+- `EVENT_MATCH_FLOW.md` — event / match flow
+- `IMPORT_CHALLONGE_PLAN.md` — Challonge import design

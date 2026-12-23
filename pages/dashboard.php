@@ -13,6 +13,9 @@ $totalClubs = $conn->query("SELECT COUNT(*) AS total FROM clubs")->fetch_assoc()
 $totalPlayers = $conn->query("SELECT COUNT(*) AS total FROM players")->fetch_assoc()['total'];
 $totalMale = $conn->query("SELECT COUNT(*) AS total FROM players WHERE gender = 'Male'")->fetch_assoc()['total'];
 $totalFemale = $conn->query("SELECT COUNT(*) AS total FROM players WHERE gender = 'Female'")->fetch_assoc()['total'];
+$totalArticles = $conn->query("SELECT COUNT(*) AS total FROM articles")->fetch_assoc()['total'];
+$publishedArticles = $conn->query("SELECT COUNT(*) AS total FROM articles WHERE status = 'published'")->fetch_assoc()['total'];
+$totalMatches = $conn->query("SELECT COUNT(*) AS total FROM matches")->fetch_assoc()['total'];
 
 // ----- Recent players -----
 $recentPlayers = $conn->query("
@@ -64,6 +67,59 @@ require_once __DIR__ . '/../includes/sidebar.php';
                 <i class="bi bi-gender-female stat-icon"></i>
                 <div class="stat-value"><?= (int)$totalFemale ?></div>
                 <div>Female Players</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card" style="background:linear-gradient(135deg,#f59f00,#c77c02);">
+                <i class="bi bi-newspaper stat-icon"></i>
+                <div class="stat-value"><?= (int)$totalArticles ?></div>
+                <div>Total Articles</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card" style="background:linear-gradient(135deg,#12b886,#0b8f68);">
+                <i class="bi bi-check2-circle stat-icon"></i>
+                <div class="stat-value"><?= (int)$publishedArticles ?></div>
+                <div>Published Articles</div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="fw-bold mb-1"><i class="bi bi-globe2 me-2"></i>Public Website</h6>
+                        <p class="text-muted small mb-0">See how your data looks to visitors.</p>
+                    </div>
+                    <a href="<?= BASE_URL ?>/index.php" target="_blank" class="btn btn-outline-primary">
+                        Visit Site <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card" style="background:linear-gradient(135deg,#7048e8,#4c2c9e);">
+                <i class="bi bi-trophy stat-icon"></i>
+                <div class="stat-value"><?= (int)$totalMatches ?></div>
+                <div>Matches Recorded</div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-lg-9">
+            <div class="card h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="fw-bold mb-1"><i class="bi bi-trophy me-2"></i>Matches &amp; ELO Ratings</h6>
+                        <p class="text-muted small mb-0">Record match results and manage player ratings across categories.</p>
+                    </div>
+                    <a href="<?= BASE_URL ?>/admin/matches/index.php" class="btn btn-outline-primary">
+                        Manage Matches <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
