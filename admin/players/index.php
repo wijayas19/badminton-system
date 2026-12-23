@@ -67,7 +67,13 @@ require_once __DIR__ . '/../../includes/sidebar.php';
 <main class="app-content">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h3 class="fw-bold mb-0"><i class="bi bi-people-fill me-2"></i>Players</h3>
-        <a href="create.php" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Player</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="merge.php" class="btn btn-outline-warning text-dark">
+                <i class="bi bi-intersect me-1"></i>Merge Pemain Duplikat
+            </a>
+            <a href="import.php" class="btn btn-outline-primary"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import CSV</a>
+            <a href="create.php" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Player</a>
+        </div>
     </div>
 
     <?php display_flash(); ?>
@@ -118,10 +124,13 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                                     <td><?= e($p['phone'] ?: '-') ?></td>
                                     <td><?= e($p['club_name'] ?? '-') ?></td>
                                     <td class="text-end">
-                                        <a href="view.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-secondary">
+                                        <a href="view.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Detail">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        <a href="edit.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-primary">
+                                        <a href="merge.php?target_id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-warning text-dark" title="Merge Pemain Duplikat">
+                                            <i class="bi bi-intersect"></i>
+                                        </a>
+                                        <a href="edit.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-primary" title="Edit">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                         <a href="#" class="btn btn-sm btn-outline-danger btn-delete"

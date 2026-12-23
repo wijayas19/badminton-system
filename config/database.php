@@ -1,5 +1,11 @@
 <?php
 /**
+ * config/database.php — SANITIZED PLACEHOLDER COPY
+ * This repository contains the Tarkam design/code with dummy data only.
+ * Edit the four values below for YOUR OWN hosting/database.
+ * Never commit live hosting credentials to a public repository.
+ */
+/**
  * config/database.php
  * ---------------------------------------------------------
  * Database connection (MySQLi, prepared-statement ready)
@@ -13,7 +19,7 @@
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');
 define('DB_PASS', '');
-define('DB_NAME', 'badminton_db');
+define('DB_NAME', 'tarkam_db');
 
 // ----- Connect -----
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);

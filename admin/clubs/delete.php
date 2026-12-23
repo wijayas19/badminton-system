@@ -16,9 +16,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf_token($_POST['csrf_tok
 $id = (int)($_POST['id'] ?? 0);
 
 if ($id > 0) {
+    $logoStmt = $conn->prepare("SELECT logo FROM clubs WHERE id = ?");
+    $logoStmt->bind_param('i', $id);
+    $logoStmt->execute();
+    $clubLogo = $logoStmt->get_result()->fetch_assoc()['logo'] ?? null;
+    $logoStmt->close();
+
     $stmt = $conn->prepare("DELETE FROM clubs WHERE id = ?");
     $stmt->bind_param('i', $id);
     if ($stmt->execute()) {
+        delete_upload_file(CLUB_UPLOAD_DIR, $clubLogo);
         set_flash('success', 'Club deleted successfully.');
     } else {
         set_flash('error', 'Failed to delete club.');

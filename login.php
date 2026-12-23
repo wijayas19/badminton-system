@@ -5,7 +5,7 @@
  */
 require_once __DIR__ . '/config/config.php';
 
-// Already logged in? Go straight to dashboard.
+// Already logged in? Go straight to the right landing page.
 if (isset($_SESSION['admin_id'])) {
     header('Location: ' . BASE_URL . '/pages/dashboard.php');
     exit;
@@ -23,20 +23,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($username === '' || $password === '') {
             $errors[] = 'Username and password are required.';
         } else {
-            $stmt = $conn->prepare("SELECT id, username, password, fullname FROM admins WHERE username = ? LIMIT 1");
+            $stmt = $conn->prepare("SELECT id, username, password, fullname, role FROM admins WHERE username = ? LIMIT 1");
             $stmt->bind_param('s', $username);
             $stmt->execute();
             $result = $stmt->get_result();
             $admin = $result->fetch_assoc();
             $stmt->close();
 
-            if ($admin && password_verify($password, $admin['password'])) {
+            // Legacy "kasir" (Shuttlecock-only) accounts have nothing left to access.
+            if ($admin && ($admin['role'] ?? 'admin') === 'kasir') {
+                $errors[] = 'This account type is no longer active. Please contact an administrator.';
+            } elseif ($admin && password_verify($password, $admin['password'])) {
                 // Prevent session fixation
                 session_regenerate_id(true);
 
                 $_SESSION['admin_id'] = $admin['id'];
                 $_SESSION['admin_username'] = $admin['username'];
                 $_SESSION['admin_fullname'] = $admin['fullname'];
+                $_SESSION['admin_role'] = $admin['role'] ?? 'admin';
                 $_SESSION['last_activity'] = time();
 
                 header('Location: ' . BASE_URL . '/pages/dashboard.php');
@@ -97,10 +101,6 @@ $csrfToken = generate_csrf_token();
                 <i class="bi bi-box-arrow-in-right me-1"></i> Login
             </button>
         </form>
-
-        <p class="text-center text-muted small mt-4 mb-0">
-            Default: <strong>admin</strong> / <strong>admin123</strong>
-        </p>
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

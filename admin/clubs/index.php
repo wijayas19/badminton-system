@@ -78,6 +78,7 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     <thead>
                         <tr>
                             <th>#</th>
+                            <th>Logo</th>
                             <th>Club Name</th>
                             <th>City</th>
                             <th>Players</th>
@@ -87,11 +88,17 @@ require_once __DIR__ . '/../../includes/sidebar.php';
                     </thead>
                     <tbody>
                         <?php if ($clubs->num_rows === 0): ?>
-                            <tr><td colspan="6" class="text-center text-muted py-4">No clubs found.</td></tr>
+                            <tr><td colspan="7" class="text-center text-muted py-4">No clubs found.</td></tr>
                         <?php else: $no = $offset + 1; ?>
                             <?php while ($club = $clubs->fetch_assoc()): ?>
                                 <tr>
                                     <td><?= $no++ ?></td>
+                                    <td>
+                                        <div style="width:36px;height:36px;border-radius:.5rem;border:2px solid <?= e($club['primary_color'] ?: '#1d5fd6') ?>;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                                            <img src="<?= $club['logo'] ? e(CLUB_UPLOAD_URL . $club['logo']) : BASE_URL . '/assets/img/default-avatar.svg' ?>"
+                                                 alt="" style="max-width:100%;max-height:100%;object-fit:contain;">
+                                        </div>
+                                    </td>
                                     <td class="fw-medium"><?= e($club['club_name']) ?></td>
                                     <td><?= e($club['city']) ?></td>
                                     <td><span class="badge bg-secondary"><?= (int)$club['player_count'] ?></span></td>
